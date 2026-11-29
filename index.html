@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Aaina — Life, Discipline & Focus</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <!-- ==================== AUTH SCREEN ==================== -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="brand-logo">
+          <div class="brand-mark">A</div>
+          <div>
+            <h2 id="authBrandTitle" style="font-size:20px; color:#1E3A8A;">Aaina</h2>
+            <p data-i18n="tagline" style="font-size:12px; color:#64748B;">Daily Discipline, Ethics & Focus</p>
+          </div>
+        </div>
+        <button class="lang-toggle" style="background:#EFF6FF; color:#1E3A8A; border-color:#BFDBFE;" onclick="toggleLang()" id="authLangBtn">EN | हिं</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" class="active" onclick="switchAuthTab('login')" data-i18n="sign_in">Sign In</button>
+        <button id="tabSignupBtn" onclick="switchAuthTab('signup')" data-i18n="create_account">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="field">
+          <label data-i18n="mobile_number">Mobile Number</label>
+          <input type="tel" id="loginMobile" class="input" maxlength="10" placeholder="10-digit mobile" required />
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="loginPassword" class="input" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmitBtn" data-i18n="sign_in">Sign In</button>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" class="hidden" onsubmit="handleSignupSubmit(event)">
+        <div class="field">
+          <label data-i18n="full_name">Full Name</label>
+          <input type="text" id="regName" class="input" placeholder="e.g. Rajesh Sharma" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label data-i18n="mobile_number">Mobile Number</label>
+            <input type="tel" id="regMobile" class="input" maxlength="10" required />
+          </div>
+          <div class="field">
+            <label data-i18n="city">City</label>
+            <input type="text" id="regCity" class="input" placeholder="Kanpur" required />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label data-i18n="sim_provider">SIM Provider (Call Shield)</label>
+            <select id="regSim" class="input">
+              <option value="Jio">Jio</option>
+              <option value="Airtel">Airtel</option>
+              <option value="Vi">Vi</option>
+              <option value="BSNL">BSNL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="password">Password</label>
+            <input type="password" id="regPassword" class="input" minlength="4" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="signupSubmitBtn" data-i18n="create_account">Create Account</button>
+      </form>
+
+      <!-- Install App CTA right on Login Screen too -->
+      <div id="authInstallWrap" style="margin-top:14px; text-align:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="triggerInstallApp()" data-i18n="install_app_btn">📲 Install App on Phone</button>
+      </div>
+
+      <div class="powered-footer">Powered by <strong>Umbrella</strong></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 id="headerBrandTitle">Aaina</h1>
+        <p id="headerUserSub">Welcome</p>
+      </div>
+      <div class="topbar-actions">
+        <!-- Dedicated 1-Tap PWA Install Button -->
+        <button id="headerInstallBtn" class="install-btn" onclick="triggerInstallApp()">📲 <span data-i18n="install">Install</span></button>
+        <button class="lang-toggle" onclick="toggleLang()" id="headerLangBtn">EN | हिं</button>
+        <button id="adminDrawerBtn" class="icon-btn hidden" title="Admin Desk" onclick="openAdminModal()">🛡️</button>
+        <button class="icon-btn" title="Profile & Call Shield" onclick="openProfileModal()">⚙️</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Counsellor / Admin Notification Banner -->
+      <div id="notifArea"></div>
+
+      <!-- ===== TAB 1: TODAY ===== -->
+      <section id="tab-today">
+        <!-- Focus Call Shield Quick Strip -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="call_shield_title">Focus Call Shield</span>
+            <span class="pill" id="simBadge">Jio</span>
+          </div>
+          <p style="font-size:12px; color:#64748B;" data-i18n="call_shield_desc">Forward calls to desk during OT, class, or deep work. Get filtered summary in the evening.</p>
+          <div class="shield-grid">
+            <button class="btn btn-primary btn-sm" onclick="openCallShieldModal()" data-i18n="activate_shield">🔇 Activate Shield</button>
+            <button class="btn btn-outline btn-sm" onclick="stopCallForwarding()" data-i18n="stop_shield">🔊 Stop Forwarding</button>
+          </div>
+          <div id="callDigestMini" style="margin-top:10px; font-size:12px; color:#475569;"></div>
+        </div>
+
+        <!-- Morning Priority & Today's Tasks -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="today_tasks">Today's Discipline & Priority</span>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn" onclick="startVoiceTask()" title="Voice Input">🎤</button>
+              <button class="mini-btn" onclick="openAddTaskModal()" data-i18n="add_btn">+ Add</button>
+            </div>
+          </div>
+          <div id="todayTasksList"></div>
+        </div>
+
+        <!-- Upcoming & Future Reminders (Tomorrow + Future Dates like 15 Dec) -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="upcoming_targets">Tomorrow & Future Reminders</span>
+            <span class="pill gold" id="upcomingCount">0</span>
+          </div>
+          <div id="upcomingTasksList"></div>
+        </div>
+
+        <!-- Collapsible Evening Ethics + 6 Inner Restraints -->
+        <div class="card">
+          <div class="card-head" style="cursor:pointer;" onclick="toggleEveningPanel()">
+            <span class="card-title" data-i18n="evening_review">Evening Ethics & 6 Inner Restraints</span>
+            <span class="pill green" id="eveningToggleLabel">Open ▼</span>
+          </div>
+          <div id="eveningPanel" class="hidden">
+            <div id="naitikList"></div>
+            <button class="btn btn-success" style="margin-top:12px;" onclick="saveEveningReview()" data-i18n="save_evening">Save Evening Review</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 2: FINANCE ===== -->
+      <section id="tab-finance" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="add_expense">Log Daily Expense</span>
+            <span class="pill green" id="financeHealthPill">Need vs Want</span>
+          </div>
+          <form onsubmit="handleAddExpense(event)">
+            <div class="row-2">
+              <div class="field">
+                <label data-i18n="category">Category</label>
+                <select id="expCategory" class="input">
+                  <option value="Need">Need (Zaroorat)</option>
+                  <option value="Want">Want (Iccha)</option>
+                  <option value="Saving">Saving (Bachat)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="amount_inr">Amount (₹)</label>
+                <input type="number" id="expAmount" class="input" min="1" required />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label data-i18n="description">Description</label>
+                <input type="text" id="expDesc" class="input" placeholder="e.g. Groceries, Tea" required />
+              </div>
+              <div class="field">
+                <label data-i18n="payment_mode">Mode</label>
+                <select id="expMode" class="input">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" data-i18n="save_expense">Save Entry</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="recent_expenses">Recent Entries</span>
+            <span class="pill" id="totalSpentBadge">₹0</span>
+          </div>
+          <div id="expensesList"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 3: TEMPLATES (8 PILLARS +/-) ===== -->
+      <section id="tab-templates" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="templates_title">8-Pillar Master Templates (+ / −)</span>
+          </div>
+          <p style="font-size:12px; color:#64748B; margin-bottom:10px;" data-i18n="templates_desc">Select habits from Mahapurush & universal styles to build your personal daily routine.</p>
+          <div id="templatesList"></div>
+        </div>
+      </section>
+
+      <!-- ===== TAB 4: SCORE & LEADERBOARD ===== -->
+      <section id="tab-score" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="score_8pillars">8-Pillar Life Score</span>
+            <span class="pill green" id="overallScorePill">0%</span>
+          </div>
+          <div id="pillarBars"></div>
+          <button class="btn btn-success" style="margin-top:12px;" onclick="shareWhatsAppReport()" data-i18n="share_whatsapp">Share Weekly Report on WhatsApp</button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title" data-i18n="leaderboard_title">Weekly Rank & Level</span>
+            <span class="pill gold" id="myRankPill">Rank #—</span>
+          </div>
+          <div id="leaderboardList"></div>
+        </div>
+      </section>
+
+      <div class="powered-footer">Powered by <strong>Umbrella</strong></div>
+    </main>
+
+    <!-- Bottom 4-Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('today', this)"><span class="ico">☀️</span><span data-i18n="nav_today">Today</span></button>
+      <button class="nav-btn" onclick="switchTab('finance', this)"><span class="ico">₹</span><span data-i18n="nav_finance">Finance</span></button>
+      <button class="nav-btn" onclick="switchTab('templates', this)"><span class="ico">📚</span><span data-i18n="nav_templates">Templates</span></button>
+      <button class="nav-btn" onclick="switchTab('score', this)"><span class="ico">🏆</span><span data-i18n="nav_score">Score</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-sheet" id="modalContent" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
