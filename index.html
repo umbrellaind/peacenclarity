@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aaina • Powered by Umbrella</title>
+  <meta name="theme-color" content="#991B1B" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="authScreen" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="brand-hero">
+        <div class="umbrella-mark">☂</div>
+        <h1>Aaina</h1>
+        <p class="hero-sub">Holistic Fitness • Mental, Social, Spiritual & Financial Discipline</p>
+        <div class="powered-chip">Powered by Umbrella</div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabLoginBtn" class="auth-tab active" onclick="switchAuthTab('login')" data-i18n="sign_in">Sign In</button>
+        <button id="tabSignupBtn" class="auth-tab" onclick="switchAuthTab('signup')" data-i18n="create_account">Create Account</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+        <div class="field">
+          <label data-i18n="mobile_number">Mobile Number</label>
+          <input type="tel" id="loginMobile" class="input" placeholder="10-digit mobile" required />
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="loginPassword" class="input" placeholder="Enter password" required />
+        </div>
+        <button type="submit" class="btn btn-red" data-i18n="sign_in">Sign In</button>
+      </form>
+
+      <form id="signupForm" class="hidden" onsubmit="handleSignupSubmit(event)">
+        <div class="field">
+          <label data-i18n="full_name">Full Name</label>
+          <input type="text" id="regName" class="input" placeholder="Your full name" required />
+        </div>
+        <div class="field">
+          <label data-i18n="mobile_number">Mobile Number</label>
+          <input type="tel" id="regMobile" class="input" placeholder="10-digit mobile" required />
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label data-i18n="city">City</label>
+            <input type="text" id="regCity" class="input" placeholder="Kanpur" value="Kanpur" />
+          </div>
+          <div class="field">
+            <label data-i18n="sim_provider">SIM Provider</label>
+            <select id="regSim" class="input">
+              <option value="Jio">Jio</option>
+              <option value="Airtel">Airtel</option>
+              <option value="Vi">Vi</option>
+              <option value="BSNL">BSNL</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="regPassword" class="input" placeholder="Create password (min 4 chars)" required />
+        </div>
+        <button type="submit" class="btn btn-red" data-i18n="create_account">Create Account</button>
+      </form>
+
+      <div id="authInstallWrap" style="margin-top:12px;">
+        <button type="button" class="btn btn-gold-outline" onclick="triggerInstallApp()" data-i18n="install_app_btn">📲 Install Aaina App</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-left">
+        <div class="top-umbrella">☂</div>
+        <div>
+          <div class="brand-title-row">
+            <span id="headerBrandTitle" class="brand-title">Aaina</span>
+            <span id="streakGoldPill" class="gold-pill">🔥 7d Gold</span>
+          </div>
+          <div id="headerUserSub" class="brand-sub">Loading...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="headerInstallBtn" class="icon-pill gold-btn hidden" onclick="triggerInstallApp()">📲 <span data-i18n="install">Install</span></button>
+        <button class="icon-pill" onclick="toggleLang()">EN | हिं</button>
+        <button class="icon-pill" title="Settings, Call Shield & Counsellor" onclick="openSettingsModal()">⚙️</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="notifArea"></div>
+      <div id="checkinBannerArea"></div>
+
+      <section id="tab-today">
+        <div class="card date-bar-card">
+          <div class="date-stepper">
+            <button class="step-btn" title="Previous Date" onclick="stepDate(-1)">◀</button>
+            <div class="date-center">
+              <div id="activeDateLabel" class="active-date-title">Mon, 30 Nov 2026</div>
+              <div id="activeDateSub" class="active-date-sub">Today • Wake 06:00 • Dinner 20:00 • Sleep 22:30</div>
+            </div>
+            <button class="step-btn" title="Next Date" onclick="stepDate(1)">▶</button>
+            <button id="jumpTodayBtn" class="today-chip hidden" onclick="jumpToToday()">Today</button>
+          </div>
+          <div class="date-quick-row">
+            <button class="btn btn-gold-outline btn-sm" onclick="openSummaryModal()">📊 Summarize All Tasks</button>
+            <button class="btn btn-outline-red btn-sm" onclick="openHolisticMatrixModal()">🧬 Health & Day Matrix</button>
+          </div>
+        </div>
+
+        <div class="card sankalp-card">
+          <div class="sankalp-head">
+            <span class="sankalp-badge">✦ AAJ KA SANKALP</span>
+            <span id="bmiSummaryPill" class="gold-pill-sm">BMI --</span>
+          </div>
+          <p class="quote-text">“Apne sharir, man, samaj aur samay ka sadupyog hi sachhi saphalta aur shanti hai.”</p>
+          <div class="sankalp-input-row">
+            <input id="sankalpQuickInput" class="input sankalp-input" placeholder="Aaj ka 1 sabse zaroori kaam ya sankalp likhein..." />
+            <button class="btn btn-red btn-sm" onclick="saveQuickSankalp()">Set</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 data-i18n="today_tasks">Tasks & Reminders</h2>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn" title="Voice Task" onclick="startVoiceTask()">🎤</button>
+              <button class="btn btn-red btn-sm" onclick="openAddTaskModal()">+ Add</button>
+            </div>
+          </div>
+
+          <div id="filterChipsRow" class="filter-chips">
+            <button class="chip active" data-filter="ALL" onclick="setTaskFilter('ALL', this)">All</button>
+            <button class="chip" data-filter="TODAY" onclick="setTaskFilter('TODAY', this)">Selected Date</button>
+            <button class="chip" data-filter="REMINDERS" onclick="setTaskFilter('REMINDERS', this)">All Reminders</button>
+            <button class="chip" data-filter="PENDING" onclick="setTaskFilter('PENDING', this)">Pending</button>
+            <button class="chip" data-filter="DONE" onclick="setTaskFilter('DONE', this)">Done</button>
+            <button class="chip" data-filter="PHYSICAL" onclick="setTaskFilter('PHYSICAL', this)">💪 Physical</button>
+            <button class="chip" data-filter="MENTAL" onclick="setTaskFilter('MENTAL', this)">🧘 Mental</button>
+            <button class="chip" data-filter="SOCIAL" onclick="setTaskFilter('SOCIAL', this)">🤝 Social</button>
+            <button class="chip" data-filter="SPIRITUAL" onclick="setTaskFilter('SPIRITUAL', this)">🪔 Spiritual</button>
+          </div>
+
+          <div id="todayTasksList" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 data-i18n="upcoming_targets">All Reminders (Upcoming & Future)</h2>
+            <span id="upcomingCount" class="pill gold">0</span>
+          </div>
+          <div id="upcomingTasksList" class="list-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-bottom:0; cursor:pointer;" onclick="toggleEveningPanel()">
+            <h2 data-i18n="evening_review">Evening Ethics & 6 Inner Restraints</h2>
+            <span class="pill gold" id="eveningToggleLabel">Open ▼</span>
+          </div>
+          <div id="eveningPanel" class="hidden" style="margin-top:12px;">
+            <div id="naitikList"></div>
+            <button class="btn btn-red" style="margin-top:12px;" onclick="saveEveningReview()" data-i18n="save_evening">Save Evening Review</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-finance" class="hidden">
+        <div class="card cashflow-summary-card">
+          <div class="cashflow-grid">
+            <div class="cf-box in">
+              <div class="cf-label">Aana (Income In)</div>
+              <div id="totalIncomeBadge" class="cf-val">₹0</div>
+            </div>
+            <div class="cf-box out">
+              <div class="cf-label">Jana (Expense Out)</div>
+              <div id="totalSpentBadge" class="cf-val">₹0</div>
+            </div>
+            <div class="cf-box net">
+              <div class="cf-label">Net Balance</div>
+              <div id="netBalanceBadge" class="cf-val">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:10px;">Aana / Jana Entry (Income & Expense)</h2>
+          <form onsubmit="handleAddExpense(event)">
+            <div class="row-2">
+              <div class="field">
+                <label>Aana / Jana Type</label>
+                <select id="cfFlowType" class="input">
+                  <option value="Expense_Out">Jana (Expense / Payment Out)</option>
+                  <option value="Income_In">Aana (Income / Receipt In)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="amount_inr">Amount (₹)</label>
+                <input type="number" id="expAmount" class="input" placeholder="0" required min="1" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Kahan se Aaya / Kisko Gaya (Source / Party)</label>
+                <input type="text" id="cfSource" class="input" placeholder="e.g. Clinic / Client / Grocery / Petrol" />
+              </div>
+              <div class="field">
+                <label data-i18n="category">Category</label>
+                <select id="expCategory" class="input">
+                  <option value="Need">Need / Daily Essential</option>
+                  <option value="Health & Fitness">Health & Fitness</option>
+                  <option value="Client / Work">Client / Business</option>
+                  <option value="Want">Want / Lifestyle</option>
+                  <option value="Saving">Saving / Investment</option>
+                  <option value="Seva">Seva / Donation</option>
+                  <option value="Salary / Fee / Receipt">Income / Fee / Receipt</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label data-i18n="description">Description</label>
+                <input type="text" id="expDesc" class="input" placeholder="Short detail" required />
+              </div>
+              <div class="field">
+                <label data-i18n="payment_mode">Mode</label>
+                <select id="expMode" class="input">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank">Bank / NEFT</option>
+                  <option value="Card">Card</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Notes</label>
+              <input type="text" id="cfNotes" class="input" placeholder="Optional note or bill ref" />
+            </div>
+            <button type="submit" class="btn btn-red" data-i18n="save_expense">Save Entry</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:10px;">Aana & Jana Ledger</h2>
+          <div id="expensesList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <section id="tab-templates" class="hidden">
+        <div class="card">
+          <h2 style="margin-bottom:4px;">Holistic Day Matrix & 14 Personas</h2>
+          <p style="font-size:12px; color:#64748B; margin-bottom:10px;">
+            Age, Height, Weight (BMI), Sex, Profession, Bimari (PCOS, Pregnancy, Heart Care, BP, Sugar, Thyroid, Joint Pain, Stress), Exercise Intensity, Dinner & Wake/Sleep ke hisaab se poora din banayein.
+          </p>
+          <button class="btn btn-red" onclick="openHolisticMatrixModal()">🧬 Customize Health, Exercise & Auto-Schedule</button>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:4px;" data-i18n="templates_title">Master Schedule & Habit Templates (+ / −)</h2>
+          <p style="font-size:12px; color:#64748B; margin-bottom:10px;" data-i18n="templates_desc">Select habits & day blocks to add or remove from your routine.</p>
+          <div id="templatesList" class="list-stack"></div>
+        </div>
+      </section>
+
+      <section id="tab-score" class="hidden">
+        <div class="card">
+          <div class="section-head">
+            <h2 data-i18n="score_8pillars">Holistic Life Score</h2>
+            <span id="overallScorePill" class="pill gold">0%</span>
+          </div>
+          <div id="pillarBars"></div>
+          <button class="btn btn-gold-outline" style="margin-top:12px;" onclick="shareWhatsAppReport()" data-i18n="share_whatsapp">Share Weekly Report on WhatsApp</button>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 data-i18n="leaderboard_title">Weekly Rank & Level</h2>
+            <span id="myRankPill" class="pill red">Rank #--</span>
+          </div>
+          <div id="leaderboardList" class="list-stack"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="powered-footer">Powered by Umbrella • Aaina Holistic Discipline System</div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" onclick="switchTab('today', this)">
+        <span>☀</span><span data-i18n="nav_today">Today</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('finance', this)">
+        <span>₹</span><span data-i18n="nav_finance">Finance</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('templates', this)">
+        <span>❖</span><span data-i18n="nav_templates">Templates</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('score', this)">
+        <span>★</span><span data-i18n="nav_score">Score</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-card" id="modalContent"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
