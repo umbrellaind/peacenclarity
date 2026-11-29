@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIG — Paste your deployed Google Apps Script Web App URL here
 // ============================================================================
-const API_URL = 'PASTE_YOUR_DEPLOYED_APPS_SCRIPT_WEB_APP_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzjBU7a1D8UKSgdOrhpBn9C8T00r-06fliWOr91P8218GSex_BQloWa3Pqvn7kYwIrT/exec';
 
 const I18N = {
   EN: {
