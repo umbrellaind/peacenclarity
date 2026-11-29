@@ -479,9 +479,29 @@ async function shiftTask(logId) {
 }
 
 async function syncCalendar(logId, title, date, startTime) {
-  showToast(state.lang === 'HI' ? 'कैलेंडर रिमाइंडर सेट हो रहा है...' : 'Setting Google Calendar reminder...');
-  const res = await apiCall({ action: 'sync_calendar', log_id: logId, title, date, start_time: startTime });
-  showToast(res.ok ? '🔔 Reminder synced!' : 'Could not sync reminder');
+  const cleanDate = String(date || (state.data && state.data.today) || '').slice(0, 10).replace(/-/g, '');
+  
+  // Safely extract HH:MM even if Google Sheets sends ISO time (1899-12-30T...)
+  let hh = '09', mm = '00';
+  const rawTime = String(startTime || '');
+  if (rawTime.includes('T')) {
+    const dt = new Date(rawTime);
+    if (!isNaN(dt)) {
+      hh = String(dt.getHours()).padStart(2, '0');
+      mm = String(dt.getMinutes()).padStart(2, '0');
+    }
+  } else if (rawTime.includes(':')) {
+    const parts = rawTime.split(':');
+    hh = String(parts[0] || '09').padStart(2, '0');
+    mm = String(parts[1] || '00').padStart(2, '0');
+  }
+
+  const endH = String((Number(hh) + 1) % 24).padStart(2, '0');
+  const datesParam = `${cleanDate}T${hh}${mm}00/${cleanDate}T${endH}${mm}00`;
+  const calUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${datesParam}&details=${encodeURIComponent('Reminder from Peace & Clarity — Powered by Umbrella')}&ctz=Asia/Kolkata`;
+
+  window.open(calUrl, '_blank');
+  showToast(state.lang === 'HI' ? '📅 Google Calendar खुल रहा है — Save दबाएँ' : '📅 Opening Google Calendar — tap Save');
 }
 
 async function saveEveningReview() {
